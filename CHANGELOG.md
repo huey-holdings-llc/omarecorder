@@ -5,6 +5,11 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed
+- Tidy no longer mistakes distinct non-Latin words for a repeated phrase.
+  Rerun `omarecorder tidy <id>` to rebuild an affected copy from its untouched
+  raw transcript.
+
 ## [1.5.1] - 2026-11-20
 
 ### Fixed

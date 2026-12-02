@@ -1711,8 +1711,18 @@ P2
 }
 
 read -r -d '' TIDY_AWK <<'AWK' || true
-function norm(w) { w = tolower(w); gsub(/[^a-z0-9]/, "", w); return (w == "" ? "-" : w) }
-function block_eq(a, b, N,   k) { for (k = 0; k < N; k++) if (nt[a+k] != nt[b+k]) return 0; return 1 }
+function norm(w) {
+  w = tolower(w)
+  # Ignore ASCII punctuation and common Unicode punctuation. The broader
+  # POSIX punct class can also match combining marks that change a word.
+  gsub(/[!-/:-@\[-`{-~‐‑–—…“”‘’«»‹›、。，¡¿！？।॥؟،؛]/, "", w)
+  # Keep numeric-looking tokens as strings (for example, 010 is not 10).
+  return (w == "" ? "" : "w" w)
+}
+function block_eq(a, b, N,   k) {
+  for (k = 0; k < N; k++) if (nt[a+k] == "" || nt[a+k] != nt[b+k]) return 0
+  return 1
+}
 function endpara() { if (cur != "") { out = out (out == "" ? "" : "\n\n") cur; paras++ } cur = ""; cnt = 0 }
 function emit(w) {
   cur = (cur == "" ? w : cur " " w); cnt++
@@ -1756,7 +1766,7 @@ function flush_piece(   n, m, i, j, k, N, matched, t, reps, run, last, punct) {
 # endre: a sentence-ending word (end punctuation, then any closing quotes or
 # brackets). The single quote arrives in sq (-v) so the program text has none:
 # kcov cannot trace a bash word that holds both a newline and a single quote.
-BEGIN { minN = 4; maxN = 14; para_words = 90; hard_words = 220; endre = "[.!?][\"" sq ")\\]]*$" }
+BEGIN { minN = 4; maxN = 14; para_words = 90; hard_words = 220; endre = "[.!?。！？।॥؟][\"”’»›" sq ")\\]]*$" }
 /^[[:space:]]*$/ { flush_piece(); next }
 { piece = piece " " $0 }
 END { flush_piece(); printf "%s\n", out; print paras + 0, removed + 0, loops + 0, longest + 0 > statsfile }
@@ -1768,15 +1778,17 @@ tidy_transcript() {
   [[ -s "$src" ]] || return 0
   mkdir -p "$RUN_DIR"
   seed_dictionary
+  # The language of the transcript need not match the terminal or user manager.
+  # Use the same UTF-8 character handling for both inline and detached work.
   if (( $(dict_count) > 0 )); then
     if ! strip_header "$src" | awk -v dictfile="$DICT_FILE" -v statsfile="$dstats" "$DICT_AWK" \
-        | awk -v sq="'" -v statsfile="$stats" "$TIDY_AWK" > "$out.tmp.$$"; then
+        | LC_ALL=C.UTF-8 awk -v sq="'" -v statsfile="$stats" "$TIDY_AWK" > "$out.tmp.$$"; then
       rm -f "$out.tmp.$$" "$stats" "$dstats"; log "tidy failed in $dir"; return 0
     fi
     read -r dreps < "$dstats" 2>/dev/null || dreps=0; rm -f "$dstats"
     [[ "$dreps" =~ ^[0-9]+$ ]] || dreps=0
   else
-    if ! strip_header "$src" | awk -v sq="'" -v statsfile="$stats" "$TIDY_AWK" > "$out.tmp.$$"; then rm -f "$out.tmp.$$" "$stats"; log "tidy failed in $dir"; return 0; fi
+    if ! strip_header "$src" | LC_ALL=C.UTF-8 awk -v sq="'" -v statsfile="$stats" "$TIDY_AWK" > "$out.tmp.$$"; then rm -f "$out.tmp.$$" "$stats"; log "tidy failed in $dir"; return 0; fi
   fi
   read -r paras removed loops longest < "$stats"; rm -f "$stats"
   # loop_warning: one single collapse removed at least this many words. maxN is
