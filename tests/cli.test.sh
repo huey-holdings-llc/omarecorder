@@ -789,6 +789,53 @@ check "a 55 word run trips the loop warning" bash -c "jq -e '.transcript.tidy.lo
 check "loopy marker counts six copies" grep -Fq 'try the door (repeated 6x).' "$DL/transcript.tidy.md"
 "$CLI" delete "$IDL" --yes >/dev/null
 
+# Non-Latin words used to all have the same repeat key.
+local id dir raw draft
+local russian='Сегодня хорошая погода и мы пошли гулять в парк вместе с нашими друзьями.'
+local korean='오늘은 날씨가 좋아서 우리는 친구들과 함께 공원에 가서 산책을 하고 돌아왔습니다.'
+id=$("$CLI" import "$TMP/quiet.wav" --title "Multilingual Tidy")
+dir=$("$CLI" show "$id" --json | jq -r .dir)
+raw="$dir/transcript.md"
+printf '<!-- synthetic multilingual test -->\n%s\n\n%s\n' "$russian" "$korean" > "$raw"
+cp "$raw" "$TMP/tidy-raw.md"
+check "tidy rebuilds multilingual text even in the caller C locale" env LC_ALL=C "$CLI" tidy "$id"
+local expected
+expected=$(printf '%s\n\n%s' "$russian" "$korean")
+eq "show --json provides complete tidy text for multilingual takes" \
+  "$("$CLI" show "$id" --json | jq -r .tidy_text)" "$expected"
+eq "default copy preserves every different Russian and Korean word" \
+  "$("$CLI" copy "$id" --print)" "$expected"
+check "multilingual export succeeds" "$CLI" export "$id" --dir "$TMP/exp-multilingual" --no-open
+check "export keeps the complete Russian sentence" grep -Fxq "$russian" "$TMP/exp-multilingual/"*.md
+check "export keeps the complete Korean sentence" grep -Fxq "$korean" "$TMP/exp-multilingual/"*.md
+check "raw multilingual transcript remains byte-identical" cmp "$raw" "$TMP/tidy-raw.md"
+check "distinct multilingual words do not trigger a loop" jq -e \
+  '.transcript.tidy | .repeats_removed == 0 and .loop_warning == false' "$dir/meta.json"
+
+# Punctuation can be ignored for real repeats but must not erase accents,
+# conflate punctuation-only tokens, or collapse distinct non-Latin letters.
+printf '%s\n\n%s\n\n%s\n\n%s\n' \
+  'МЫ идём домой вместе！ Мы идём домой вместе！' \
+  'क क क क क़ क़ क़ क़' \
+  '— … ! ? § + - ¡' \
+  'ключ 010 номер здесь ключ 10 номер здесь' > "$raw"
+printf '# empty dictionary for the second pipeline path\n' > "$DICT"
+check "tidy runs without dictionary entries" env LC_ALL=C "$CLI" tidy "$id"
+draft=$("$CLI" copy "$id" --print)
+check "genuine repeat ignores Unicode case and terminal punctuation" grep -Fxq 'МЫ идём домой вместе (repeated 2x)！' <<<"$draft"
+check "different Devanagari words keep their combining marks" grep -Fxq 'क क क क क़ क़ क़ क़' <<<"$draft"
+check "standalone punctuation cannot create a repeat" grep -Fxq '— … ! ? § + - ¡' <<<"$draft"
+check "numeric tokens keep leading zeros" grep -Fxq 'ключ 010 номер здесь ключ 10 номер здесь' <<<"$draft"
+check "only one genuine four-word duplicate was removed" jq -e \
+  '.transcript.tidy | .loops == 1 and .repeats_removed == 4 and .loop_warning == false' "$dir/meta.json"
+
+# A spaced transcript can now break after a Unicode sentence ending.
+{ printf 'слово%s ' {1..89}; printf 'финал؟ Следующий абзац.\n'; } > "$raw"
+check "tidy recognizes a Unicode sentence boundary" "$CLI" tidy "$id"
+check "Unicode sentence ending breaks the paragraph at the normal threshold" jq -e \
+  '.transcript.tidy | .paragraphs == 2 and .repeats_removed == 0' "$dir/meta.json"
+"$CLI" delete "$id" --yes >/dev/null
+
 }
 
 t_dictionary() {

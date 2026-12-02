@@ -305,11 +305,13 @@ Delete whichever of these you no longer want.
   laid out in paragraphs at sentence ends and at the piece boundaries of a long
   take, with passages that whisper repeated back to back collapsed to one copy
   (a 2 h 35 m session lost 4,200 words of loops this way, one phrase 208
-  times). It is a deterministic script, local, and it never touches the raw
-  file. The Library shows the tidy version and a Raw / Tidy button switches;
-  `copy` and Send to Obsidian use whichever is showing (`--raw` on the CLI).
-  `omarecorder tidy <id>` rebuilds it; older transcripts get one the first time
-  the Library lists them.
+  times). Repeat matching keeps letters and accents in non-Latin scripts and
+  recognizes common sentence endings in those scripts. Tidy is local and never
+  touches the raw file. Use the Library's Raw / Tidy button to switch versions.
+  Copy and Send to Obsidian use whichever is showing (`--raw` on the CLI).
+  `omarecorder tidy <id>` rebuilds it from the raw text, including any tidy
+  transcript that lost words in an earlier version. Transcripts without a tidy
+  copy get one the first time the Library lists them.
 * **Dictionary**: tidy also applies your corrections dictionary, a plain text
   file of `what whisper wrote -> what you meant` lines
   (`~/.config/omarecorder/dictionary`). Matching is literal, case-insensitive
