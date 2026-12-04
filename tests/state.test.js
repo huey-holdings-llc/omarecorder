@@ -28,6 +28,16 @@ eq("relistNeeded same sig with a job running", relistNeeded("a//", "a//", [tx]),
 eq("relistNeeded same sig, no jobs", relistNeeded("//", "//", []), true)
 eq("relistNeeded same sig, jobs missing", relistNeeded("//", "//", undefined), true)
 
+// The optional bar timer never hides a clipping warning or adds a label when idle/vertical.
+eq("bar timer shown by default", recordingBarLabel(true, false, false, "00:01:23", undefined), "  00:01:23")
+eq("bar timer shown when enabled", recordingBarLabel(true, false, false, "00:01:23", false), "  00:01:23")
+eq("bar timer hidden", recordingBarLabel(true, false, false, "00:01:23", true), "")
+eq("clipping warning survives hidden timer", recordingBarLabel(true, false, true, "00:01:23", true), "  CLIP")
+eq("clipping replaces visible timer", recordingBarLabel(true, false, true, "00:01:23", false), "  CLIP")
+eq("idle bar has no label", recordingBarLabel(false, false, false, "00:01:23", false), "")
+eq("vertical bar has no timer", recordingBarLabel(true, true, false, "00:01:23", false), "")
+eq("vertical bar has no clipping label", recordingBarLabel(true, true, true, "00:01:23", true), "")
+
 // downloadModels / downloadFinished: a vanished download job means `installed` changed.
 eq("downloadModels none", downloadModels({}), [])
 eq("downloadModels picks download jobs only", downloadModels({ jobs: [tx, dl] }), ["small.en"])

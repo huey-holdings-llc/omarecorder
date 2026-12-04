@@ -267,6 +267,14 @@ t_basics() {
 eq "version" "$("$CLI" version)" "$MANIFEST_VERSION"
 check "help exits 0" "$CLI" help
 eq "config default source" "$($CLI config get defaultSource)" "mic"
+eq "hideTimer defaults to false" "$($CLI config get hideTimer)" "false"
+check "hideTimer accepts true" "$CLI" config set hideTimer true
+eq "hideTimer persists across CLI invocations" "$($CLI config get hideTimer)" "true"
+eq "hideTimer is stored as a JSON boolean" "$(jq -r '.hideTimer | type' "$XDG_CONFIG_HOME/omarecorder/config.json")" "boolean"
+fails "hideTimer rejects invalid values" "$CLI" config set hideTimer maybe
+eq "invalid hideTimer leaves saved value intact" "$($CLI config get hideTimer)" "true"
+check "hideTimer accepts false" "$CLI" config set hideTimer false
+eq "hideTimer can be turned off" "$($CLI config get hideTimer)" "false"
 check "config set" "$CLI" config set defaultSource both
 eq "config persisted" "$($CLI config get defaultSource)" "both"
 fails "config rejects bad value" "$CLI" config set defaultSource bogus
