@@ -5,7 +5,7 @@ import qs.Ui
 // In-panel settings (the manifest schema is documentation only in this
 // Omarchy build). Every change goes through `omarecorder config set`.
 // Order: the folder and vault people actually revisit sit above the
-// set-and-forget toggles; the dictionary card closes the section.
+// set-and-forget toggles; Hide timer is the last option, after the dictionary.
 Item {
   id: root
   property var svc: null
@@ -30,7 +30,7 @@ Item {
   // A field or dropdown gave the keyboard back; the popup has to take it again.
   signal doneEditing()
   readonly property var cursorItems: [modelDrop, langDrop, dirField].concat(vaultDrop.visible ? [vaultDrop] : [])
-    .concat([keepAwake, autoTx, enhance, dictEditButton, dictAddButton, dictPromptButton, dictPasteButton])
+    .concat([keepAwake, autoTx, enhance, dictEditButton, dictAddButton, dictPromptButton, dictPasteButton, hideTimer])
   function cursorOn(item) { return cursorActive && cursorItems[cursorIndex] === item }
   function resetCursor() { cursorActive = false; cursorIndex = -1; cursorMark.visible = false }
   function moveCursor(dy) {
@@ -282,6 +282,16 @@ Item {
         }
         Timer { id: dictStatusClear; interval: 6000; onTriggered: root.dictStatus = "" }
       }
+    }
+
+    Toggle {
+      width: parent.width
+      id: hideTimer
+      hasCursor: root.cursorOn(hideTimer)
+      label: "Hide timer"
+      checked: root.cfg.hideTimer === true
+      foreground: root.foreground; fontFamily: root.fontFamily
+      onClicked: if (root.svc) root.svc.setConfig("hideTimer", root.cfg.hideTimer === true ? "false" : "true")
     }
   }
 }

@@ -211,8 +211,11 @@ Delete whichever of these you no longer want.
 
 * **Bar icon**: a pair of tape reels when idle. Left-click opens the popup, right-click
   starts or stops recording. While recording it becomes a red record glyph with
-  a running `HH:MM:SS`, replaced by CLIP while the input is on the rails. An
-  hourglass means a transcription is running.
+  a running `HH:MM:SS`, replaced by CLIP while the input is on the rails. Turn
+  on **Hide timer** in the popup's settings (or run `omarecorder config set
+  hideTimer true`) for a glyph-only bar while recording. The clipping warning
+  stays visible; elapsed time is still available in the popup and tooltip.
+  An hourglass means a transcription is running.
 * **Popup keys**: `r` record/stop, `u` resume the last take (when offered),
   `c` cycle the source (`C` goes back), `l` library, `i` import, `s` settings,
   `d` add a dictionary entry, `x` dismiss an error message, `Up`/`Down` (or
@@ -402,6 +405,8 @@ Obsidian strip it.
 Config keys (`omarecorder config get --json`): `recordingsDir` (`~/Recordings`),
 `defaultSource` (`mic`), `defaultModel` (`base.en`), `language` (`en`),
 `keepAwake` (`true`, a systemd idle/sleep inhibitor while recording),
+`hideTimer` (`false`; hides the elapsed timer in the bar, not the recording
+icon, clipping warning, popup or tooltip),
 `autoTranscribe` (`false`; when `true`, stopping a recording starts a
 transcription with the default model, but only if that model is already
 downloaded), `enhanceAudio` (`false`; when `true`, transcription runs an

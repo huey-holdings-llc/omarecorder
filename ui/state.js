@@ -3,6 +3,14 @@
 // lands. No Qt here, so tests/state.test.js runs the file under node.
 .pragma library
 
+// ---- Panel.qml: the optional recording label in the bar ----
+
+function recordingBarLabel(recording, vertical, clipping, elapsedText, hideTimer) {
+  if (!recording || vertical) return ""
+  if (clipping) return "  CLIP"
+  return hideTimer === true ? "" : "  " + elapsedText
+}
+
 // ---- Service.qml: what a state change has to touch to matter ----
 
 // Which state changes actually need a re-list or a setup re-check: not the

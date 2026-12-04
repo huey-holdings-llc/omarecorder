@@ -5,6 +5,12 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+- A keyboard-accessible **Hide timer** toggle in the popup's settings, also
+  available as `omarecorder config set hideTimer true`. The bar keeps its
+  recording glyph and clipping warning; elapsed time remains in the popup
+  and tooltip. The timer stays visible by default.
+
 ## [1.5.1] - 2026-11-20
 
 ### Fixed

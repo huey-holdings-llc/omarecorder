@@ -32,8 +32,9 @@ Panel {
   // Idle shows a microphone (what the button does), recording the red record
   // glyph plus the timer, transcribing an hourglass.
   readonly property string barGlyph: recording ? "󰑊" : (transcribing ? "󰔟" : (ready && svc.downloading ? "󰇚" : "󰕽"))
-  // While the input clips the bar says so instead of the timer (the glyph is already urgent-coloured).
-  readonly property string barLabel: recording && !vertical ? "  " + (svc.clipping ? "CLIP" : svc.elapsedText) : ""
+  // Hiding the timer leaves the recording glyph and clipping warning visible.
+  readonly property string barLabel: State.recordingBarLabel(recording, vertical,
+    ready && svc.clipping, ready ? svc.elapsedText : "", ready && svc.config.hideTimer)
   readonly property string stateText: !ready ? "Service unavailable"
     // Short: the hero shows this uppercased on one line, about 44 characters.
     : recording && svc.stopArmed ? "Stop again within 10 s to end it"
